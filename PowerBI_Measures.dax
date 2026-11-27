@@ -1,0 +1,31 @@
+-- POWER BI DAX | Table name: ShippingData (from Excel table)
+-- All figures come from SYNTHETIC DEMO data. Reference_Category/Reference_Priority are baseline RULE-BASED labels.
+Total Feedback = COUNTROWS(ShippingData)
+
+Total Complaints = CALCULATE([Total Feedback], ShippingData[Reference_Category] <> "No Complaint")
+
+Complaint Rate % = DIVIDE([Total Complaints], [Total Feedback], 0)
+
+High Priority Complaints = CALCULATE([Total Feedback], ShippingData[Reference_Priority] = "High")
+
+High Priority Share % = DIVIDE([High Priority Complaints], [Total Complaints], 0)
+
+Average Review Score = AVERAGE(ShippingData[ReviewScore])
+
+Delivered Orders = CALCULATE(DISTINCTCOUNT(ShippingData[OrderID]), ShippingData[OrderStatus] = "Delivered")
+
+Delayed Deliveries = CALCULATE(COUNTROWS(ShippingData), ShippingData[OrderStatus] = "Delivered", ShippingData[DelayDays] > 0)
+
+Delivery Delay Rate % = DIVIDE([Delayed Deliveries], [Delivered Orders], 0)
+
+Average Delay Days = AVERAGE(ShippingData[DelayDays])
+
+Total Freight BRL = SUM(ShippingData[FreightValue_BRL])
+
+Average Freight BRL = AVERAGE(ShippingData[FreightValue_BRL])
+
+-- Calculated column: 
+Order Month = FORMAT(ShippingData[OrderDate], "yyyy-MM")
+
+-- IMPORTANT: create DAX measures one by one in Power BI Desktop.
+-- AI_Results is a separate manual template until outputs are reviewed and pasted.

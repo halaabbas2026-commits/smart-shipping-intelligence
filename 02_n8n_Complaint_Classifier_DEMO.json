@@ -1,0 +1,106 @@
+{
+  "name": "02 - Shipping Complaint Classifier (Ollama REST Demo)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "196746e9-8027-4d51-9b9a-4aa1355a13e7",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const examples=[{\"FeedbackID\": \"FB-002\", \"OrderID\": \"ORD-00002\", \"ReviewText\": \"Delivery was quick and the parcel arrived in perfect condition.\", \"ReviewScore\": 5}, {\"FeedbackID\": \"FB-004\", \"OrderID\": \"ORD-00004\", \"ReviewText\": \"The box was damaged and the product inside was broken.\", \"ReviewScore\": 1}, {\"FeedbackID\": \"FB-005\", \"OrderID\": \"ORD-00005\", \"ReviewText\": \"I have not received my shipment and the deadline already passed.\", \"ReviewScore\": 1}, {\"FeedbackID\": \"FB-006\", \"OrderID\": \"ORD-00006\", \"ReviewText\": \"Tracking has not updated for days and support cannot locate my parcel.\", \"ReviewScore\": 2}, {\"FeedbackID\": \"FB-014\", \"OrderID\": \"ORD-00014\", \"ReviewText\": \"The order arrived ten days late with no explanation.\", \"ReviewScore\": 1}];\nreturn examples.map(r=>({json:r}));",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "fd45a0ac-6ad2-4d8a-a750-9ef572296c23",
+      "name": "Load 5 Demo Complaints",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -430,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'qwen2.5:3b',stream:false,format:'json',messages:[{role:'system',content:\"You classify shipping customer reviews for an academic demo. Output EXACTLY one JSON object with keys AI_Category, AI_Sentiment, AI_Priority, AI_Recommendation, AI_Evidence. AI_Category must be one of: Delivery Delay, Damaged Shipment, Missing Items, Tracking Issue, Courier Service, Order Cancellation, Lost / Wrong Delivery, Other Complaint, No Complaint. AI_Sentiment must be Positive, Neutral or Negative. AI_Priority must be High, Medium or Low. Recommendation must be a brief proposed action, not a claim an action was performed. Base classifications on review evidence, do not invent shipment tracking or delivery proof. No Markdown.\"},{role:'user',content:'Feedback ID: '+$json.FeedbackID+'; Review score: '+$json.ReviewScore+'; Review: '+$json.ReviewText}]}) }}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "56775aa5-a003-49ae-85b9-e1b492602c06",
+      "name": "Ollama - Classify Complaint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -150,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Load 5 Demo Complaints').all();\nconst allowedCategories=['Delivery Delay','Damaged Shipment','Missing Items','Tracking Issue','Courier Service','Order Cancellation','Lost / Wrong Delivery','Other Complaint','No Complaint'];\nreturn $input.all().map((item,i)=>{\n  const original=source[i]?.json||{};\n  const raw=String(item.json?.message?.content||'');\n  let v={};\n  try {\n    const cleaned=raw.replace(/```(?:json)?/gi,'').replace(/```/g,'').trim();\n    v=JSON.parse(cleaned);\n  } catch(e) {\n    const m=raw.match(/\\{[\\s\\S]*\\}/);\n    if(m) try {v=JSON.parse(m[0])} catch(e2) {}\n  }\n  if(!allowedCategories.includes(v.AI_Category)){\n    return {json:{FeedbackID:original.FeedbackID||'',OrderID:original.OrderID||'',ReviewText:original.ReviewText||'',AI_Category:'PARSE_REVIEW_REQUIRED',AI_Sentiment:'',AI_Priority:'',AI_Recommendation:'',AI_Evidence:raw.slice(0,500),AI_ProcessedAt:new Date().toISOString(),Model:'qwen2.5:3b',ReviewStatus:'Pending'}};\n  }\n  const validPriority=['High','Medium','Low'].includes(v.AI_Priority)?v.AI_Priority:'Medium';\n  const validSentiment=['Positive','Neutral','Negative'].includes(v.AI_Sentiment)?v.AI_Sentiment:'Neutral';\n  return {json:{\n     FeedbackID:original.FeedbackID||'',OrderID:original.OrderID||'',ReviewText:original.ReviewText||'',\n     AI_Category:v.AI_Category,AI_Sentiment:validSentiment,AI_Priority:validPriority,\n     AI_Recommendation:String(v.AI_Recommendation||'Needs human review'),\n     AI_Evidence:String(v.AI_Evidence||''),\n     AI_ProcessedAt:new Date().toISOString(), Model:'qwen2.5:3b',ReviewStatus:'Pending'\n  }};\n});\n",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "1ce887e3-cb91-4a67-80d4-64c03cc88e9b",
+      "name": "Validate and Format AI Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        150,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Load 5 Demo Complaints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load 5 Demo Complaints": {
+      "main": [
+        [
+          {
+            "node": "Ollama - Classify Complaint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama - Classify Complaint": {
+      "main": [
+        [
+          {
+            "node": "Validate and Format AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {},
+  "tags": []
+}

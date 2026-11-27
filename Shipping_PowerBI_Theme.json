@@ -1,0 +1,16 @@
+{
+  "name": "Shipping Insights | Navy & Sky",
+  "dataColors": [
+    "#2563EB",
+    "#38BDF8",
+    "#14B8A6",
+    "#F59E0B",
+    "#EF4444",
+    "#8B5CF6",
+    "#0F766E",
+    "#6B7280"
+  ],
+  "background": "#F7F9FC",
+  "foreground": "#102A43",
+  "tableAccent": "#2563EB"
+}
