@@ -1,0 +1,86 @@
+=======================================================
+      SMART SHIPPING INTELLIGENCE SYSTEM — V2
+      Sample report date: 2026-11-20
+=======================================================
+
+--- ALL SHIPMENTS ---
+SH101  | Amman      | Delivered  |  5.00 JOD | 0 day(s) late
+SH102  | Irbid      | In Transit |  4.00 JOD | 3 day(s) late
+SH103  | Zarqa      | In Transit |  3.00 JOD | 0 day(s) late
+SH104  | Aqaba      | Delivered  |  7.00 JOD | 2 day(s) late
+SH105  | Irbid      | Pending    |  4.00 JOD | 2 day(s) late
+SH106  | Amman      | Delivered  |  5.00 JOD | 0 day(s) late
+
+--- BUSINESS INTELLIGENCE KPIs ---
+Total shipments: 6
+Delivered: 3
+Active overdue: 2
+On-time delivery rate (delivered only): 66.7%
+Active overdue rate (undelivered only): 66.7%
+Shipments with a recorded complaint: 66.7%
+Unresolved complaints: 3
+Total listed shipping fees: 28.00 JOD
+
+--- CUSTOMER COMPLAINT ANALYSIS ---
+Total complaints: 4
+Unresolved: 3
+Resolved: 1
+
+Unresolved complaints ranked by priority:
+  C03  | SH105  | Lost Package    |  89/100 | CRITICAL
+  C02  | SH104  | Damaged Package |  57/100 | HIGH
+  C01  | SH102  | Late Delivery   |  53/100 | HIGH
+
+--- MANAGEMENT DECISION SUPPORT ---
+1. Contact dispatch: SH102 in Irbid is 3 day(s) overdue.
+2. Contact dispatch: SH105 in Irbid is 2 day(s) overdue.
+3. Escalate 1 critical complaint(s) to a supervisor.
+4. Review routing: on-time delivery is below the 80% target.
+
+--- TRACK SHIPMENT ---
+Tracking ID: SH105
+Destination: Irbid
+Status: Pending
+Promised date: 2026-11-18
+Days late: 2
+Shipping fee: 4.0 JOD
+
+--- DEMO: ADD A NEW SHIPMENT ---
+Added shipment: SH107
+
+--- TRACK SHIPMENT ---
+Tracking ID: SH107
+Destination: Madaba
+Status: Pending
+Promised date: 2026-11-22
+Days late: 0
+Shipping fee: 4.5 JOD
+
+--- DEMO: REGISTER A NEW COMPLAINT ---
+Registered complaint: C05
+
+--- CUSTOMER COMPLAINT ANALYSIS ---
+Total complaints: 5
+Unresolved: 4
+Resolved: 1
+
+Unresolved complaints ranked by priority:
+  C03  | SH105  | Lost Package    |  89/100 | CRITICAL
+  C02  | SH104  | Damaged Package |  57/100 | HIGH
+  C01  | SH102  | Late Delivery   |  53/100 | HIGH
+  C05  | SH107  | Wrong Address   |  13/100 | NORMAL
+
+--- UPDATED KPI REPORT ---
+
+--- BUSINESS INTELLIGENCE KPIs ---
+Total shipments: 7
+Delivered: 3
+Active overdue: 2
+On-time delivery rate (delivered only): 66.7%
+Active overdue rate (undelivered only): 50.0%
+Shipments with a recorded complaint: 71.4%
+Unresolved complaints: 4
+Total listed shipping fees: 32.50 JOD
+
+Demo complete. No real company data was used.
+Switch DEMO_MODE to False to use the menu and W3Schools Input tab.
